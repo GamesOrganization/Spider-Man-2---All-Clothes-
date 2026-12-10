@@ -1,5 +1,7 @@
 # Spider Wardrobe
 
+![Spider-Man 2 - All Clothes](imagens/social-preview-spider-man-2.png)
+
 **English** | [Português (BR)](README.pt-BR.md)
 
 A notepad to rate the suits of **Marvel's Spider-Man 2**, split between **Peter Parker** and **Miles Morales**. You can play with a friend (or a group) and compare everyone's ratings.
