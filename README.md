@@ -42,3 +42,13 @@ As duas imagens das abas ficam na pasta `imagens/` (`peter.jpg` e `miles.jpg`). 
 ## Tecnologias
 
 HTML, CSS e JavaScript puros, em um único arquivo. Não precisa instalar nada.
+
+## Direitos e uso
+
+Este é um projeto de fã, feito por diversão e para uso pessoal. Ele não é oficial e não tem ligação, aprovação ou patrocínio da Marvel, da Sony Interactive Entertainment ou da Insomniac Games.
+
+- Marvel's Spider-Man 2, o Homem-Aranha, Peter Parker, Miles Morales, os nomes e o visual dos trajes e todos os personagens e elementos do jogo pertencem aos seus respectivos donos: Marvel, Sony Interactive Entertainment e Insomniac Games. Todos os direitos reservados a eles.
+- As duas imagens da pasta imagens/ são capturas de tela do jogo, tiradas pelo autor do projeto. A arte dos personagens continua sendo dos donos originais.
+- O projeto não tem fins lucrativos e não vende nada. Não use este projeto, nem as imagens, para ganhar dinheiro ou para fingir que é um produto oficial.
+- Se você é dono de algum direito e quer que algo seja removido, abra uma issue neste repositório que eu tiro o mais rápido possível.
+- O código (HTML, CSS e JavaScript) está sob a licença MIT, descrita no arquivo LICENSE. Essa licença vale só para o código, e não dá nenhum direito sobre o jogo, os personagens, os trajes ou as imagens.
