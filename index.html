@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guarda-Roupa Aranha</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700&display=swap">
+<style>
+
+/* layout: abas por heroi, placar, filtros e grade de fichas */
+:root{--bg:#f2f4f8;--card:#fff;--fg:#141824;--mute:#586074;--line:#d5dae5;--peter:#c51d2a;--miles:#16181f;--milesFx:#c51d2a;--hero:var(--peter);--on:#fff;--t:"Bangers",Impact,sans-serif;--b:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1017;--card:#181b26;--fg:#eef0f6;--mute:#9aa2b6;--line:#2b3040;--peter:#e0323f;--miles:#e0323f;--milesFx:#fff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1017;--card:#181b26;--fg:#eef0f6;--mute:#9aa2b6;--line:#2b3040;--peter:#e0323f;--miles:#e0323f;--milesFx:#fff;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 var(--b);padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body[data-h="miles"]{--hero:var(--miles)}
+main{max-width:980px;margin:auto;display:flex;flex-direction:column;gap:16px}
+h1{font:400 clamp(34px,8vw,54px)/1 var(--t);letter-spacing:.03em;margin:0}
+p{margin:0;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;box-sizing:border-box}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hero);outline-offset:2px}
+.tab{flex:1;font:400 24px var(--t);letter-spacing:.05em;border-width:2px}
+.tab[aria-pressed="true"]{background:var(--hero);border-color:var(--milesFx);color:var(--on)}
+body[data-h="peter"] .tab[aria-pressed="true"]{border-color:var(--hero)}
+.placar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-block:3px solid var(--hero);padding-block:10px}
+.placar b{display:block;font:400 28px var(--t);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.placar span{color:var(--mute);font-size:13px}
+#busca{flex:1;min-width:160px}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+article{background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:0}
+article.avaliado{border-color:var(--hero);border-width:2px}
+article.aberto{grid-column:1/-1;border:2px solid var(--hero)}
+.cab{width:100%;min-height:76px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:12px}
+.cab b{display:block;font-size:15px}
+.cab .res{font:400 26px var(--t);color:var(--hero);white-space:nowrap}
+small{color:var(--mute);display:block}
+.corpo{display:flex;flex-direction:column;gap:12px;padding:0 12px 12px}
+.notas{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.notas label{font-size:13px;font-weight:600;min-width:0}
+.nota{width:100%;font-weight:700}
+.var{border-top:1px solid var(--line);padding-top:8px}
+h3{font-size:14px;margin:0}
+h4{font-size:13px;margin:0 0 4px;font-weight:600}
+.fav{align-self:flex-start}
+body{position:relative}
+main{position:relative;z-index:1}
+.tab{align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:8px}
+.tab img{width:100%;max-width:200px;aspect-ratio:1;object-fit:cover;border-radius:6px}
+body[data-h]{--fg:#fff;--on:#fff;color-scheme:dark;--bg:#0d0d12;--card:#1a1a22;--mute:#c3c6d4;--line:#3a3a48;--hero:#e0323f;background:var(--bg) url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MDAnIGhlaWdodD0nNDAwJz48cGF0aCBkPSdNMjAwIDIwMEw1MDAgMjAwTTIwMCAyMDBMNDYwIDM1ME0yMDAgMjAwTDM1MCA0NjBNMjAwIDIwMEwyMDAgNTAwTTIwMCAyMDBMNTAgNDYwTTIwMCAyMDBMLTYwIDM1ME0yMDAgMjAwTC0xMDAgMjAwTTIwMCAyMDBMLTYwIDUwTTIwMCAyMDBMNTAgLTYwTTIwMCAyMDBMMjAwIC0xMDBNMjAwIDIwMEwzNTAgLTYwTTIwMCAyMDBMNDYwIDUwTTIzMCAyMDBRMjI0IDIwNiAyMjYgMjE1UTIxNyAyMTcgMjE1IDIyNlEyMDYgMjI0IDIwMCAyMzBRMTk0IDIyNCAxODUgMjI2UTE4MyAyMTcgMTc0IDIxNVExNzYgMjA2IDE3MCAyMDBRMTc2IDE5NCAxNzQgMTg1UTE4MyAxODMgMTg1IDE3NFExOTQgMTc2IDIwMCAxNzBRMjA2IDE3NiAyMTUgMTc0UTIxNyAxODMgMjI2IDE4NVEyMjQgMTk0IDIzMCAyMDBNMjY0IDIwMFEyNTEgMjE0IDI1NSAyMzJRMjM3IDIzNyAyMzIgMjU1UTIxNCAyNTEgMjAwIDI2NFExODYgMjUxIDE2OCAyNTVRMTYzIDIzNyAxNDUgMjMyUTE0OSAyMTQgMTM2IDIwMFExNDkgMTg2IDE0NSAxNjhRMTYzIDE2MyAxNjggMTQ1UTE4NiAxNDkgMjAwIDEzNlEyMTQgMTQ5IDIzMiAxNDVRMjM3IDE2MyAyNTUgMTY4UTI1MSAxODYgMjY0IDIwME0yOTggMjAwUTI3OCAyMjEgMjg1IDI0OVEyNTcgMjU3IDI0OSAyODVRMjIxIDI3OCAyMDAgMjk4UTE3OSAyNzggMTUxIDI4NVExNDMgMjU3IDExNSAyNDlRMTIyIDIyMSAxMDIgMjAwUTEyMiAxNzkgMTE1IDE1MVExNDMgMTQzIDE1MSAxMTVRMTc5IDEyMiAyMDAgMTAyUTIyMSAxMjIgMjQ5IDExNVEyNTcgMTQzIDI4NSAxNTFRMjc4IDE3OSAyOTggMjAwTTMzMiAyMDBRMzA1IDIyOCAzMTQgMjY2UTI3NyAyNzcgMjY2IDMxNFEyMjggMzA1IDIwMCAzMzJRMTcyIDMwNSAxMzQgMzE0UTEyMyAyNzcgODYgMjY2UTk1IDIyOCA2OCAyMDBROTUgMTcyIDg2IDEzNFExMjMgMTIzIDEzNCA4NlExNzIgOTUgMjAwIDY4UTIyOCA5NSAyNjYgODZRMjc3IDEyMyAzMTQgMTM0UTMwNSAxNzIgMzMyIDIwME0zNjYgMjAwUTMzMSAyMzUgMzQ0IDI4M1EyOTYgMjk2IDI4MyAzNDRRMjM1IDMzMSAyMDAgMzY2UTE2NSAzMzEgMTE3IDM0NFExMDQgMjk2IDU2IDI4M1E2OSAyMzUgMzQgMjAwUTY5IDE2NSA1NiAxMTdRMTA0IDEwNCAxMTcgNTZRMTY1IDY5IDIwMCAzNFEyMzUgNjkgMjgzIDU2UTI5NiAxMDQgMzQ0IDExN1EzMzEgMTY1IDM2NiAyMDBNNDAwIDIwMFEzNTggMjQyIDM3MyAzMDBRMzE2IDMxNiAzMDAgMzczUTI0MiAzNTggMjAwIDQwMFExNTggMzU4IDEwMCAzNzNRODQgMzE2IDI3IDMwMFE0MiAyNDIgMCAyMDBRNDIgMTU4IDI3IDEwMFE4NCA4NCAxMDAgMjdRMTU4IDQyIDIwMCAwUTI0MiA0MiAzMDAgMjdRMzE2IDg0IDM3MyAxMDBRMzU4IDE1OCA0MDAgMjAwTTQzNCAyMDBRMzg1IDI1MCA0MDMgMzE3UTMzNiAzMzYgMzE3IDQwM1EyNTAgMzg1IDIwMCA0MzRRMTUwIDM4NSA4MyA0MDNRNjQgMzM2IC0zIDMxN1ExNSAyNTAgLTM0IDIwMFExNSAxNTAgLTMgODNRNjQgNjQgODMgLTNRMTUwIDE1IDIwMCAtMzRRMjUwIDE1IDMxNyAtM1EzMzYgNjQgNDAzIDgzUTM4NSAxNTAgNDM0IDIwME00NjggMjAwUTQxMiAyNTcgNDMyIDMzNFEzNTUgMzU1IDMzNCA0MzJRMjU3IDQxMiAyMDAgNDY4UTE0MyA0MTIgNjYgNDMyUTQ1IDM1NSAtMzIgMzM0US0xMiAyNTcgLTY4IDIwMFEtMTIgMTQzIC0zMiA2NlE0NSA0NSA2NiAtMzJRMTQzIC0xMiAyMDAgLTY4UTI1NyAtMTIgMzM0IC0zMlEzNTUgNDUgNDMyIDY2UTQxMiAxNDMgNDY4IDIwMCcgZmlsbD0nbm9uZScgc3Ryb2tlPScjYzljZWRlJyBzdHJva2Utd2lkdGg9JzEuNicgc3Ryb2tlLW9wYWNpdHk9JzAuMicvPjwvc3ZnPg==");min-height:100vh}
+body[data-h="peter"]{--bg:#8e101c;--card:#10224a;--mute:#cdd6ee;--line:#34508c;--hero:#ff4552;background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MDAnIGhlaWdodD0nNDAwJz48cGF0aCBkPSdNMjAwIDIwMEw1MDAgMjAwTTIwMCAyMDBMNDYwIDM1ME0yMDAgMjAwTDM1MCA0NjBNMjAwIDIwMEwyMDAgNTAwTTIwMCAyMDBMNTAgNDYwTTIwMCAyMDBMLTYwIDM1ME0yMDAgMjAwTC0xMDAgMjAwTTIwMCAyMDBMLTYwIDUwTTIwMCAyMDBMNTAgLTYwTTIwMCAyMDBMMjAwIC0xMDBNMjAwIDIwMEwzNTAgLTYwTTIwMCAyMDBMNDYwIDUwTTIzMCAyMDBRMjI0IDIwNiAyMjYgMjE1UTIxNyAyMTcgMjE1IDIyNlEyMDYgMjI0IDIwMCAyMzBRMTk0IDIyNCAxODUgMjI2UTE4MyAyMTcgMTc0IDIxNVExNzYgMjA2IDE3MCAyMDBRMTc2IDE5NCAxNzQgMTg1UTE4MyAxODMgMTg1IDE3NFExOTQgMTc2IDIwMCAxNzBRMjA2IDE3NiAyMTUgMTc0UTIxNyAxODMgMjI2IDE4NVEyMjQgMTk0IDIzMCAyMDBNMjY0IDIwMFEyNTEgMjE0IDI1NSAyMzJRMjM3IDIzNyAyMzIgMjU1UTIxNCAyNTEgMjAwIDI2NFExODYgMjUxIDE2OCAyNTVRMTYzIDIzNyAxNDUgMjMyUTE0OSAyMTQgMTM2IDIwMFExNDkgMTg2IDE0NSAxNjhRMTYzIDE2MyAxNjggMTQ1UTE4NiAxNDkgMjAwIDEzNlEyMTQgMTQ5IDIzMiAxNDVRMjM3IDE2MyAyNTUgMTY4UTI1MSAxODYgMjY0IDIwME0yOTggMjAwUTI3OCAyMjEgMjg1IDI0OVEyNTcgMjU3IDI0OSAyODVRMjIxIDI3OCAyMDAgMjk4UTE3OSAyNzggMTUxIDI4NVExNDMgMjU3IDExNSAyNDlRMTIyIDIyMSAxMDIgMjAwUTEyMiAxNzkgMTE1IDE1MVExNDMgMTQzIDE1MSAxMTVRMTc5IDEyMiAyMDAgMTAyUTIyMSAxMjIgMjQ5IDExNVEyNTcgMTQzIDI4NSAxNTFRMjc4IDE3OSAyOTggMjAwTTMzMiAyMDBRMzA1IDIyOCAzMTQgMjY2UTI3NyAyNzcgMjY2IDMxNFEyMjggMzA1IDIwMCAzMzJRMTcyIDMwNSAxMzQgMzE0UTEyMyAyNzcgODYgMjY2UTk1IDIyOCA2OCAyMDBROTUgMTcyIDg2IDEzNFExMjMgMTIzIDEzNCA4NlExNzIgOTUgMjAwIDY4UTIyOCA5NSAyNjYgODZRMjc3IDEyMyAzMTQgMTM0UTMwNSAxNzIgMzMyIDIwME0zNjYgMjAwUTMzMSAyMzUgMzQ0IDI4M1EyOTYgMjk2IDI4MyAzNDRRMjM1IDMzMSAyMDAgMzY2UTE2NSAzMzEgMTE3IDM0NFExMDQgMjk2IDU2IDI4M1E2OSAyMzUgMzQgMjAwUTY5IDE2NSA1NiAxMTdRMTA0IDEwNCAxMTcgNTZRMTY1IDY5IDIwMCAzNFEyMzUgNjkgMjgzIDU2UTI5NiAxMDQgMzQ0IDExN1EzMzEgMTY1IDM2NiAyMDBNNDAwIDIwMFEzNTggMjQyIDM3MyAzMDBRMzE2IDMxNiAzMDAgMzczUTI0MiAzNTggMjAwIDQwMFExNTggMzU4IDEwMCAzNzNRODQgMzE2IDI3IDMwMFE0MiAyNDIgMCAyMDBRNDIgMTU4IDI3IDEwMFE4NCA4NCAxMDAgMjdRMTU4IDQyIDIwMCAwUTI0MiA0MiAzMDAgMjdRMzE2IDg0IDM3MyAxMDBRMzU4IDE1OCA0MDAgMjAwTTQzNCAyMDBRMzg1IDI1MCA0MDMgMzE3UTMzNiAzMzYgMzE3IDQwM1EyNTAgMzg1IDIwMCA0MzRRMTUwIDM4NSA4MyA0MDNRNjQgMzM2IC0zIDMxN1ExNSAyNTAgLTM0IDIwMFExNSAxNTAgLTMgODNRNjQgNjQgODMgLTNRMTUwIDE1IDIwMCAtMzRRMjUwIDE1IDMxNyAtM1EzMzYgNjQgNDAzIDgzUTM4NSAxNTAgNDM0IDIwME00NjggMjAwUTQxMiAyNTcgNDMyIDMzNFEzNTUgMzU1IDMzNCA0MzJRMjU3IDQxMiAyMDAgNDY4UTE0MyA0MTIgNjYgNDMyUTQ1IDM1NSAtMzIgMzM0US0xMiAyNTcgLTY4IDIwMFEtMTIgMTQzIC0zMiA2NlE0NSA0NSA2NiAtMzJRMTQzIC0xMiAyMDAgLTY4UTI1NyAtMTIgMzM0IC0zMlEzNTUgNDUgNDMyIDY2UTQxMiAxNDMgNDY4IDIwMCcgZmlsbD0nbm9uZScgc3Ryb2tlPScjMDAwMDAwJyBzdHJva2Utd2lkdGg9JzEuNicgc3Ryb2tlLW9wYWNpdHk9JzAuNScvPjwvc3ZnPg==")}
+body[data-h="miles"]{--bg:#050507;--card:#15151b;--mute:#c0c0cc;--line:#3b2a30;--hero:#ff2b3d;background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MDAnIGhlaWdodD0nNDAwJz48cGF0aCBkPSdNMjAwIDIwMEw1MDAgMjAwTTIwMCAyMDBMNDYwIDM1ME0yMDAgMjAwTDM1MCA0NjBNMjAwIDIwMEwyMDAgNTAwTTIwMCAyMDBMNTAgNDYwTTIwMCAyMDBMLTYwIDM1ME0yMDAgMjAwTC0xMDAgMjAwTTIwMCAyMDBMLTYwIDUwTTIwMCAyMDBMNTAgLTYwTTIwMCAyMDBMMjAwIC0xMDBNMjAwIDIwMEwzNTAgLTYwTTIwMCAyMDBMNDYwIDUwTTIzMCAyMDBRMjI0IDIwNiAyMjYgMjE1UTIxNyAyMTcgMjE1IDIyNlEyMDYgMjI0IDIwMCAyMzBRMTk0IDIyNCAxODUgMjI2UTE4MyAyMTcgMTc0IDIxNVExNzYgMjA2IDE3MCAyMDBRMTc2IDE5NCAxNzQgMTg1UTE4MyAxODMgMTg1IDE3NFExOTQgMTc2IDIwMCAxNzBRMjA2IDE3NiAyMTUgMTc0UTIxNyAxODMgMjI2IDE4NVEyMjQgMTk0IDIzMCAyMDBNMjY0IDIwMFEyNTEgMjE0IDI1NSAyMzJRMjM3IDIzNyAyMzIgMjU1UTIxNCAyNTEgMjAwIDI2NFExODYgMjUxIDE2OCAyNTVRMTYzIDIzNyAxNDUgMjMyUTE0OSAyMTQgMTM2IDIwMFExNDkgMTg2IDE0NSAxNjhRMTYzIDE2MyAxNjggMTQ1UTE4NiAxNDkgMjAwIDEzNlEyMTQgMTQ5IDIzMiAxNDVRMjM3IDE2MyAyNTUgMTY4UTI1MSAxODYgMjY0IDIwME0yOTggMjAwUTI3OCAyMjEgMjg1IDI0OVEyNTcgMjU3IDI0OSAyODVRMjIxIDI3OCAyMDAgMjk4UTE3OSAyNzggMTUxIDI4NVExNDMgMjU3IDExNSAyNDlRMTIyIDIyMSAxMDIgMjAwUTEyMiAxNzkgMTE1IDE1MVExNDMgMTQzIDE1MSAxMTVRMTc5IDEyMiAyMDAgMTAyUTIyMSAxMjIgMjQ5IDExNVEyNTcgMTQzIDI4NSAxNTFRMjc4IDE3OSAyOTggMjAwTTMzMiAyMDBRMzA1IDIyOCAzMTQgMjY2UTI3NyAyNzcgMjY2IDMxNFEyMjggMzA1IDIwMCAzMzJRMTcyIDMwNSAxMzQgMzE0UTEyMyAyNzcgODYgMjY2UTk1IDIyOCA2OCAyMDBROTUgMTcyIDg2IDEzNFExMjMgMTIzIDEzNCA4NlExNzIgOTUgMjAwIDY4UTIyOCA5NSAyNjYgODZRMjc3IDEyMyAzMTQgMTM0UTMwNSAxNzIgMzMyIDIwME0zNjYgMjAwUTMzMSAyMzUgMzQ0IDI4M1EyOTYgMjk2IDI4MyAzNDRRMjM1IDMzMSAyMDAgMzY2UTE2NSAzMzEgMTE3IDM0NFExMDQgMjk2IDU2IDI4M1E2OSAyMzUgMzQgMjAwUTY5IDE2NSA1NiAxMTdRMTA0IDEwNCAxMTcgNTZRMTY1IDY5IDIwMCAzNFEyMzUgNjkgMjgzIDU2UTI5NiAxMDQgMzQ0IDExN1EzMzEgMTY1IDM2NiAyMDBNNDAwIDIwMFEzNTggMjQyIDM3MyAzMDBRMzE2IDMxNiAzMDAgMzczUTI0MiAzNTggMjAwIDQwMFExNTggMzU4IDEwMCAzNzNRODQgMzE2IDI3IDMwMFE0MiAyNDIgMCAyMDBRNDIgMTU4IDI3IDEwMFE4NCA4NCAxMDAgMjdRMTU4IDQyIDIwMCAwUTI0MiA0MiAzMDAgMjdRMzE2IDg0IDM3MyAxMDBRMzU4IDE1OCA0MDAgMjAwTTQzNCAyMDBRMzg1IDI1MCA0MDMgMzE3UTMzNiAzMzYgMzE3IDQwM1EyNTAgMzg1IDIwMCA0MzRRMTUwIDM4NSA4MyA0MDNRNjQgMzM2IC0zIDMxN1ExNSAyNTAgLTM0IDIwMFExNSAxNTAgLTMgODNRNjQgNjQgODMgLTNRMTUwIDE1IDIwMCAtMzRRMjUwIDE1IDMxNyAtM1EzMzYgNjQgNDAzIDgzUTM4NSAxNTAgNDM0IDIwME00NjggMjAwUTQxMiAyNTcgNDMyIDMzNFEzNTUgMzU1IDMzNCA0MzJRMjU3IDQxMiAyMDAgNDY4UTE0MyA0MTIgNjYgNDMyUTQ1IDM1NSAtMzIgMzM0US0xMiAyNTcgLTY4IDIwMFEtMTIgMTQzIC0zMiA2NlE0NSA0NSA2NiAtMzJRMTQzIC0xMiAyMDAgLTY4UTI1NyAtMTIgMzM0IC0zMlEzNTUgNDUgNDMyIDY2UTQxMiAxNDMgNDY4IDIwMCcgZmlsbD0nbm9uZScgc3Ryb2tlPScjZmYxZjMzJyBzdHJva2Utd2lkdGg9JzEuNicgc3Ryb2tlLW9wYWNpdHk9JzAuNScvPjwvc3ZnPg==")}
+header,#status{background:var(--card);padding:10px 12px;border-radius:8px}
+.placar{background:var(--card);padding-inline:10px}
+.tab[aria-pressed="true"]{background:#b5121f;border-color:#fff!important}
+body[data-h=""] .placar,body[data-h=""] .filtros,body[data-h=""] #lista{display:none!important}
+
+body{margin:0}
+[hidden]{display:none!important}
+.config{background:var(--card);border-radius:8px;padding:10px 12px}
+.config summary{cursor:pointer;font-weight:700}
+.config .row{margin-top:10px}
+.pessoa{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.pessoa input{flex:1;min-width:140px}
+#porPessoa{grid-column:1/-1;color:var(--mute);font-size:13px}
+.aviso{color:var(--mute);font-size:12px;margin-top:8px}
+
+</style>
+</head>
+<body data-h="">
+<main>
+<header>
+<h1>Guarda-Roupa Aranha</h1>
+<p>Dê notas para os trajes de Marvel's Spider-Man 2 e compare com quem joga com você</p>
+</header>
+<details class="config" id="config">
+<summary>Pessoas e backup</summary>
+<div id="pessoas"></div>
+<div class="row">
+<button type="button" id="adicionar">Adicionar pessoa</button>
+</div>
+<div class="row">
+<button type="button" id="exportar">Baixar backup</button>
+<label>Restaurar backup <input type="file" id="importar" accept=".json"></label>
+</div>
+<p class="aviso">As notas ficam salvas só neste navegador. Baixe um backup de vez em quando para não perder nada.</p>
+</details>
+<div class="row">
+<button class="tab" id="tp" data-h="peter"><img alt="" src="imagens/peter.jpg"><span>Peter Parker</span></button>
+<button class="tab" id="tm" data-h="miles"><img alt="" src="imagens/miles.jpg"><span>Miles Morales</span></button>
+</div>
+<div class="placar">
+<div><b id="qtd"></b><span>avaliados por todos</span></div>
+<div><b id="media"></b><span>média geral</span></div>
+<div><b id="npessoas"></b><span>pessoas</span></div>
+<div id="porPessoa"></div>
+</div>
+<div class="row filtros">
+<input id="busca" type="search" placeholder="Buscar traje" aria-label="Buscar traje">
+<select id="filtro" aria-label="Filtrar">
+<option value="">Todos</option>
+<option value="sem">Falta nota</option>
+<option value="com">Com alguma nota</option>
+<option value="fav">Favoritos</option>
+<option value="Jogo base">Jogo base</option>
+<option value="Deluxe">Deluxe</option>
+<option value="Update jun/2024">Update jun/2024</option>
+<option value="Atualização mar/2024">Atualização mar/2024</option>
+<option value="Pacote Fly N' Fresh">Pacote Fly N' Fresh</option>
+<option value="Atualização jul/2026">Atualização jul/2026</option>
+</select>
+<select id="ordem" aria-label="Ordenar"></select>
+</div>
+<p id="status" role="status"></p>
+<div id="lista"></div>
+<p class="aviso">Projeto de fã, não oficial e sem fins lucrativos. Marvel's Spider-Man 2, os personagens e os trajes pertencem à Marvel, à Sony e à Insomniac Games. Os nomes e as cores das variações foram reunidos de guias e do jogo e podem ter erros.</p>
+</main>
+<script>
+const base={
+peter:"Advanced Suit 2.0|Black Suit|Symbiote Suit|Anti-Venom Suit|Classic Suit|Scarlet III Suit|Advanced Suit|Kumo Suit|Hybrid Suit|Amazing Suit|Amazing 2 Suit|Spider-Man 2099 Black Suit|Scarlet Spider Suit|Superior Suit|Anti-Ock Suit|Arachknight Suit|Into the Spider-Verse Noir Suit|Homemade Suit|Spider-Punk|Secret Wars: Civil War Suit|Iron Spider Armor|Webbed Black Suit|Webbed Suit|Upgraded Classic Suit|New Blue Suit|Upgraded Suit|Stealth Suit|Classic Black Suit|Iron Spider Suit|New Red and Blue Suit|Black and Gold Suit|Life Story Suit|Last Hunt Suit|Saving Lives Suit",
+miles:"Upgraded Suit|Evolved Suit|Family Business Suit|Classic Suit|T.R.A.C.K. Suit|Brooklyn 2099 Suit|Sportswear Suit|Life Story Suit|Miles Morales 2099 Suit|Advanced Tech Suit|Shadow-Spider Suit|Miles Morales 2020 Suit|Purple Reign Suit|Bodega Cat Suit|Forever Suit|Homemade Suit|Into the Spider-Verse Suit|Into the Spider-Verse SB Suit|The End Suit|10th Anniversary Suit|Programmable Matter Suit|S.T.R.I.K.E. Suit|Agent of S.H.I.E.L.D. Suit|Great Responsibility Suit|Across the Spider-Verse Suit|Crimson Cowl Suit|Best There Is Suit|Dark Ages Suit|Absolute Carnage Suit|King in Black Suit|Boricua Suit|Smoke and Mirrors Suit|Most Dangerous Game Suit|City Sounds Suit"};
+const extra={peter:["Aurantia Suit|Apunkalyptic Suit|Tactical Suit|Stone Monkey Suit|25th Century Suit","Fluro Suit|Motorchic Suit|Into the Spider-Verse Suit|Last Stand Suit"],
+miles:["Enc0ded Suit|Biomechanical Suit|Tokusatsu Suit|Agimat Suit|Red Spectre Suit","Metro Suit|Ginga Suit|Uptown Pride Suit|Animated Suit"]};
+const variacoes={"peter|Advanced Suit 2.0": ["vermelho/preto", "azul/vermelho", "laranja/branco"], "peter|Classic Suit": ["azul/vermelho", "vermelho/preto", "vermelho/azul"], "peter|Scarlet III Suit": ["vermelho/preto", "amarelo/preto", "azul/branco"], "peter|Advanced Suit": ["azul/vermelho", "preto/branco", "vermelho/verde/dourado"], "peter|Kumo Suit": ["preto/vermelho", "branco/azul", "azul/preto"], "peter|Spider-Man 2099 Black Suit": ["preto/vermelho", "preto/branco", "roxo/azul"], "peter|Scarlet Spider Suit": ["preto/vermelho", "roxo/preto", "vermelho/azul"], "peter|Superior Suit": ["azul/preto", "vermelho/preto", "branco/verde"], "peter|Anti-Ock Suit": ["branco/azul", "vermelho/branco", "preto/verde"], "peter|Arachknight Suit": ["preto", "azul/branco", "vermelho/laranja"], "peter|Spider-Punk": ["preto", "branco", "vermelho/preto"], "peter|Secret Wars: Civil War Suit": ["branco/preto", "preto", "rosa/azul"], "peter|Iron Spider Armor": ["branco/preto/dourado", "azul/dourado", "preto/dourado"], "peter|New Blue Suit": ["vermelho/azul", "preto/azul", "preto/branco"], "peter|Classic Black Suit": ["azul/branco", "branco/preto", "preto/branco"], "peter|Life Story Suit": ["branco/preto", "azul/preto", "laranja"], "peter|Last Hunt Suit": ["verde", "azul", "cinza"], "peter|Saving Lives Suit": ["branco/preto", "vermelho/preto", "verde/preto"], "miles|Upgraded Suit": ["vermelho/branco/azul", "azul/preto", "branco/vermelho"], "miles|Family Business Suit": ["verde/dourado", "roxo/verde", "preto/amarelo"], "miles|Classic Suit": ["vermelho/azul", "roxo/preto", "azul"], "miles|T.R.A.C.K. Suit": ["vermelho/azul", "preto/vermelho", "roxo/azul"], "miles|Brooklyn 2099 Suit": ["preto/azul", "cinza/preto", "verde/cinza"], "miles|Sportswear Suit": ["azul/vermelho", "vermelho/preto", "preto/vermelho"], "miles|Life Story Suit": ["prata/cinza", "preto/vermelho", "preto/dourado"], "miles|Miles Morales 2099 Suit": ["roxo/preto", "cinza/preto", "dourado/preto"], "miles|Advanced Tech Suit": ["azul/vermelho", "branco/vermelho", "vermelho/preto"], "miles|Shadow-Spider Suit": ["vermelho/preto/branco", "dourado/branco", "azul/preto"], "miles|Miles Morales 2020 Suit": ["vermelho/azul", "roxo/preto", "verde/cinza"], "miles|Purple Reign Suit": ["preto/verde", "roxo/verde", "preto/vermelho"], "miles|Bodega Cat Suit": ["azul/preto", "verde/preto", "preto/vermelho"], "miles|Forever Suit": ["preto", "dourado/preto", "roxo/preto"], "miles|Homemade Suit": ["preto/vermelho", "azul/vermelho", "azul/preto"], "miles|The End Suit": ["roxo/vermelho", "vermelho", "branco/preto"], "miles|10th Anniversary Suit": ["preto/vermelho", "vermelho", "roxo/preto"], "miles|Programmable Matter Suit": ["roxo", "dourado", "verde"], "miles|S.T.R.I.K.E. Suit": ["cinza/vermelho", "vermelho/preto", "preto"], "miles|Agent of S.H.I.E.L.D. Suit": ["preto", "preto/vermelho", "cinza/amarelo"], "miles|Great Responsibility Suit": ["branco/preto", "preto/vermelho", "vermelho/preto"], "miles|Crimson Cowl Suit": ["preto/vermelho", "preto/verde", "vermelho/preto"], "miles|Best There Is Suit": ["amarelo/preto", "preto", "azul/amarelo"], "miles|Dark Ages Suit": ["vermelho/preto", "branco/preto", "laranja/preto"], "miles|Absolute Carnage Suit": ["vermelho/preto", "preto/branco", "branco/preto"], "miles|King in Black Suit": ["vermelho/preto", "cinza/preto", "verde/preto"], "miles|Boricua Suit": ["azul/vermelho/branco", "preto/azul/vermelho/branco", "branco/cinza/vermelho/azul"], "miles|Smoke and Mirrors Suit": ["branco/preto", "roxo/verde", "vermelho/preto"], "miles|Most Dangerous Game Suit": ["verde", "azul", "cinza"], "miles|City Sounds Suit": ["azul/preto", "roxo/preto", "amarelo/preto"], "miles|Evolved Suit": ["branco/vermelho", "preto/vermelho", "branco/azul"]};
+variacoes["peter|Black Suit"]=["Nível Supremo 1", "Nível Supremo 4", "Nível Supremo 7"];
+variacoes["peter|Symbiote Suit"]=["Nível Supremo 2", "Nível Supremo 5", "Nível Supremo 8"];
+variacoes["peter|Anti-Venom Suit"]=["Nível Supremo 3", "Nível Supremo 6", "Nível Supremo 9"];
+const nomesPt={"peter|Advanced Suit 2.0": "Traje Avançado 2.0", "peter|Black Suit": "Traje Preto", "peter|Symbiote Suit": "Traje Simbionte", "peter|Anti-Venom Suit": "Traje Antivenom", "peter|Classic Suit": "Traje Clássico", "peter|Scarlet III Suit": "Traje Scarlet III", "peter|Advanced Suit": "Traje Avançado", "peter|Kumo Suit": "Traje Kumo", "peter|Hybrid Suit": "Traje Híbrido", "peter|Amazing Suit": "Traje Espetacular Homem-Aranha", "peter|Amazing 2 Suit": "Traje Espetacular Homem-Aranha 2", "peter|Spider-Man 2099 Black Suit": "Traje Spider-Man 2099", "peter|Scarlet Spider Suit": "Traje Aranha Escarlate", "peter|Superior Suit": "Traje Homem-Aranha Superior", "peter|Anti-Ock Suit": "Traje Anti-Ock", "peter|Arachknight Suit": "Traje do Cavaleiro Araquinídeo", "peter|Into the Spider-Verse Noir Suit": "Traje Into the Spider-Verse Noir", "peter|Homemade Suit": "Traje Amador", "peter|Spider-Punk": "Traje Spider-Punk", "peter|Secret Wars: Civil War Suit": "Traje Guerras Secretas: Guerra Civil", "peter|Iron Spider Armor": "Traje Spider Armor", "peter|Webbed Black Suit": "Traje Preto Raimi", "peter|Webbed Suit": "Traje Raimi", "peter|Upgraded Classic Suit": "Traje Clássico Aprimorado", "peter|New Blue Suit": "Traje Azul Renovado", "peter|Upgraded Suit": "Traje Aprimorado", "peter|Stealth Suit": "Traje Stealth", "peter|Classic Black Suit": "Traje Preto Clássico", "peter|Iron Spider Suit": "Traje Iron Spider", "peter|New Red and Blue Suit": "Traje Final Sem Volta para Casa", "peter|Black and Gold Suit": "Traje Preto e Dourado", "peter|Life Story Suit": "Traje História de Vida", "peter|Last Hunt Suit": "Traje Última Caçada", "peter|Saving Lives Suit": "Traje Salvador de Vidas", "peter|Fluro Suit": "Traje Fluorescente", "peter|Motorchic Suit": "Traje Motochique", "peter|Into the Spider-Verse Suit": "Traje Into the Spider-Verse", "peter|Last Stand Suit": "Traje Última Batalha", "miles|Upgraded Suit": "Traje Aprimorado", "miles|Evolved Suit": "Traje Evoluído", "miles|Family Business Suit": "Traje Negócios de Família", "miles|Classic Suit": "Traje Clássico", "miles|T.R.A.C.K. Suit": "Traje S.P.O.R.T.", "miles|Brooklyn 2099 Suit": "Traje Brooklyn 2099", "miles|Sportswear Suit": "Traje Esportivo", "miles|Life Story Suit": "Traje História de Vida", "miles|Miles Morales 2099 Suit": "Traje Miles Morales 2099", "miles|Advanced Tech Suit": "Traje Tecnológico Avançado", "miles|Shadow-Spider Suit": "Traje Aranha Sombria", "miles|Miles Morales 2020 Suit": "Traje Miles Morales 2020", "miles|Purple Reign Suit": "Traje Soberania Roxa", "miles|Bodega Cat Suit": "Traje do Gato da Mercearia", "miles|Forever Suit": "Traje Eterno", "miles|Homemade Suit": "Traje Amador", "miles|Into the Spider-Verse Suit": "Traje Into the Spider-Verse", "miles|Into the Spider-Verse SB Suit": "Traje Into the Spider-Verse da Loja", "miles|The End Suit": "Traje do Fim", "miles|10th Anniversary Suit": "Traje 10º Aniversário", "miles|Programmable Matter Suit": "Traje de Matéria Programável", "miles|S.T.R.I.K.E. Suit": "Traje de A.T.A.C.", "miles|Agent of S.H.I.E.L.D. Suit": "Traje Agente da S.H.I.E.L.D.", "miles|Great Responsibility Suit": "Traje Grande Responsabilidade", "miles|Across the Spider-Verse Suit": "Traje Across the Spider-Verse", "miles|Crimson Cowl Suit": "Traje Capuz Carmesim", "miles|Best There Is Suit": "Traje Melhor no que Faz", "miles|Dark Ages Suit": "Traje Idade das Trevas", "miles|Absolute Carnage Suit": "Traje Carnificina Absoluta", "miles|King in Black Suit": "Traje Rei de Preto", "miles|Boricua Suit": "Traje Boricua", "miles|Smoke and Mirrors Suit": "Traje Fumaça e Espelhos", "miles|Most Dangerous Game Suit": "Traje Jogo Mais Perigoso", "miles|City Sounds Suit": "Traje Sons da Cidade", "miles|Metro Suit": "Traje Metrô", "miles|Ginga Suit": "Traje Ginga", "miles|Uptown Pride Suit": "Traje Orgulho do Harlem", "miles|Animated Suit": "Traje Animado"};
+const novos={"peter": [["Hellfire Gala Suit", "Atualização mar/2024"], ["Fly Suit", "Pacote Fly N' Fresh"], ["Fresh Start Suit", "Atualização jul/2026"], ["Marvel Tōkon: Fighting Souls Suit", "Atualização jul/2026"]], "miles": [["Hellfire Gala Suit", "Atualização mar/2024"], ["Fresh Suit", "Pacote Fly N' Fresh"]]};
+const trajes={};
+for(const h in base)trajes[h]=[[base[h],"Jogo base"],[extra[h][0],"Deluxe"],[extra[h][1],"Update jun/2024"]].flatMap(([s,g])=>s.split("|").map(n=>({n,g,v:variacoes[h+"|"+n]||[],id:h+"-"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")})));
+for(const h in novos)novos[h].forEach(([n,g])=>trajes[h].push({n,g,v:[],id:h+"-"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-")}));
+const finalMenu={"peter": [["Aurantia Suit", "Traje Aurantia"], ["Apunkalyptic Suit", "Traje Apunkalíptico"], ["Tactical Suit", "Traje Tático"], ["Stone Monkey Suit", "Traje Primata de Pedra"], ["25th Century Suit", "Traje Século XXV"], ["Fly Suit", "Traje Estiloso"], ["Hellfire Gala Suit", "Traje Hellfire Gala 2022 do Peter Parker"], ["Fluro Suit", "Traje Fluorescente"], ["Motorchic Suit", "Traje Motochique"], ["Last Stand Suit", "Traje Última Batalha"], ["Into the Spider-Verse Suit", "Traje Into the Spider-Verse"], ["Fresh Start Suit", "Traje Novo Começo"], ["Marvel Tōkon: Fighting Souls Suit", "Traje Marvel Tõkon: Fighting Souls"]], "miles": [["Enc0ded Suit", "Traje Codificado"], ["Biomechanical Suit", "Traje Biomecânico"], ["Tokusatsu Suit", "Traje Tokusatsu"], ["Agimat Suit", "Traje Agimat"], ["Red Spectre Suit", "Traje Espectro Vermelho"], ["Fresh Suit", "Traje do Pedaço"], ["Hellfire Gala Suit", "Traje Hellfire Gala 2023 do Miles Morales"], ["Metro Suit", "Traje Metrô"], ["Ginga Suit", "Traje Ginga"], ["Uptown Pride Suit", "Traje Orgulho do Harlem"], ["Animated Suit", "Traje Animado"]]};
+const estilosNovos={"peter|Fluro Suit": ["vermelho/azul", "preto/branco", "azul/rosa"], "peter|Motorchic Suit": ["vermelho/azul", "preto/branco", "caramelo/preto"], "peter|Last Stand Suit": ["vermelho/azul", "preto", "amarelo/verde"], "miles|Metro Suit": ["preto/vermelho", "vermelho/azul", "roxo/azul-claro"], "miles|Ginga Suit": ["preto/vermelho", "vermelho/azul", "branco/dourado"], "miles|Uptown Pride Suit": ["preto/branco", "vermelho/preto", "rosa/branco"]};
+for(const h in trajes){
+  const fim=finalMenu[h].map(([n,pt])=>({...trajes[h].find(t=>t.n===n&&t.g!=="Jogo base"),pt}));
+  const jogoBase=trajes[h].filter(t=>t.g==="Jogo base");
+  jogoBase.forEach(t=>t.pt=nomesPt[h+"|"+t.n]||t.n);
+  fim.forEach(t=>t.v=estilosNovos[h+"|"+t.n]||[]);
+  trajes[h]=[...jogoBase,...fim];
+}
+
+const $ = id => document.getElementById(id);
+function el(tag, props) { return Object.assign(document.createElement(tag), props); }
+const formatar = n => String(n).replace(".", ",");
+
+const chave = "guardaRoupaAranha";
+const maxPessoas = 8;
+let heroi = "";
+let aberto = null;
+let estado = carregar();
+const cards = {};
+
+function pessoasIniciais() {
+  return [{ id: "p1", nome: "Pessoa 1" }, { id: "p2", nome: "Pessoa 2" }];
+}
+
+function carregar() {
+  try {
+    const dados = JSON.parse(localStorage.getItem(chave));
+    if (dados && Array.isArray(dados.pessoas) && dados.pessoas.length) {
+      return { pessoas: dados.pessoas, notas: dados.notas || {} };
+    }
+  } catch (e) {}
+  return { pessoas: pessoasIniciais(), notas: {} };
+}
+
+function salvar() {
+  try {
+    localStorage.setItem(chave, JSON.stringify(estado));
+    $("status").textContent = "Salvo neste navegador.";
+  } catch (e) {
+    $("status").textContent = "Este navegador não deixou salvar. Baixe um backup.";
+  }
+}
+
+function dadosDoTraje(t) {
+  if (!estado.notas[t.id]) estado.notas[t.id] = {};
+  return estado.notas[t.id];
+}
+
+function notaPrincipal(t, pessoaId) {
+  return (estado.notas[t.id]?.n || {})[pessoaId];
+}
+
+function mediaDoTraje(t) {
+  const valores = estado.pessoas.map(p => notaPrincipal(t, p.id)).filter(n => n != null);
+  if (!valores.length) return null;
+  return valores.reduce((soma, n) => soma + n, 0) / valores.length;
+}
+
+function avaliadoPorTodos(t) {
+  return estado.pessoas.every(p => notaPrincipal(t, p.id) != null);
+}
+
+function temAlgumaNota(t) {
+  return estado.pessoas.some(p => notaPrincipal(t, p.id) != null);
+}
+
+function mudarNota(t, pessoaId, indiceVariacao, valor) {
+  const d = dadosDoTraje(t);
+  let alvo;
+  if (indiceVariacao == null) {
+    d.n = d.n || {};
+    alvo = d.n;
+  } else {
+    d.v = d.v || {};
+    d.v[indiceVariacao] = d.v[indiceVariacao] || {};
+    alvo = d.v[indiceVariacao];
+  }
+  if (valor === null) delete alvo[pessoaId];
+  else alvo[pessoaId] = valor;
+  atualizarCard(t);
+  placar();
+  salvar();
+}
+
+function campoNota(t, pessoa, indiceVariacao) {
+  const rotulo = el("label", { textContent: pessoa.nome });
+  const sel = el("select", { className: "nota" });
+  sel.setAttribute("aria-label", "Nota de " + pessoa.nome + " para " + t.pt);
+  sel.add(new Option("Sem nota", ""));
+  for (let v = 20; v >= 0; v--) sel.add(new Option(formatar(v / 2), v / 2));
+  const atual = indiceVariacao == null
+    ? notaPrincipal(t, pessoa.id)
+    : estado.notas[t.id]?.v?.[indiceVariacao]?.[pessoa.id];
+  sel.value = atual ?? "";
+  sel.onchange = () => mudarNota(t, pessoa.id, indiceVariacao, sel.value === "" ? null : Number(sel.value));
+  rotulo.append(sel);
+  return rotulo;
+}
+
+function gradeDeNotas(t, indiceVariacao) {
+  const grade = el("div", { className: "notas" });
+  estado.pessoas.forEach(p => grade.append(campoNota(t, p, indiceVariacao)));
+  return grade;
+}
+
+function montarCorpo(t) {
+  const corpo = cards[t.id].corpo;
+  corpo.replaceChildren();
+  corpo.append(el("h3", { textContent: "Cor principal (conta na média)" }));
+  corpo.append(gradeDeNotas(t, null));
+  if (t.v.length) {
+    corpo.append(el("h3", { className: "var", textContent: "Variações de cor (não contam na média)" }));
+    t.v.forEach((cor, i) => {
+      const bloco = el("div");
+      bloco.append(el("h4", { textContent: (i + 1) + ". " + cor }), gradeDeNotas(t, i));
+      corpo.append(bloco);
+    });
+  }
+  const fav = el("button", { className: "fav", type: "button" });
+  const textoFav = () => (estado.notas[t.id]?.fav ? "★ Favorito" : "☆ Favoritar");
+  fav.textContent = textoFav();
+  fav.onclick = () => {
+    const d = dadosDoTraje(t);
+    d.fav = !d.fav;
+    fav.textContent = textoFav();
+    atualizarCard(t);
+    salvar();
+  };
+  corpo.append(fav);
+}
+
+function atualizarCard(t) {
+  const c = cards[t.id];
+  const media = mediaDoTraje(t);
+  const favorito = estado.notas[t.id]?.fav;
+  c.res.textContent = media !== null ? formatar(Math.round(media * 100) / 100) : (favorito ? "★" : "");
+  c.a.classList.toggle("avaliado", avaliadoPorTodos(t));
+}
+
+function fecharCard(t) {
+  const c = cards[t.id];
+  c.a.classList.remove("aberto");
+  c.corpo.hidden = true;
+  c.corpo.replaceChildren();
+  c.cab.setAttribute("aria-expanded", "false");
+}
+
+function abrirOuFechar(t) {
+  const anterior = aberto;
+  if (anterior) fecharCard(anterior);
+  aberto = anterior === t ? null : t;
+  if (aberto) {
+    const c = cards[t.id];
+    montarCorpo(t);
+    c.corpo.hidden = false;
+    c.a.classList.add("aberto");
+    c.cab.setAttribute("aria-expanded", "true");
+    c.a.scrollIntoView({ block: "nearest" });
+  }
+}
+
+function criarCard(t) {
+  const a = el("article");
+  const cab = el("button", { className: "cab", type: "button" });
+  const info = el("span");
+  const res = el("span", { className: "res" });
+  const corpo = el("div", { className: "corpo", hidden: true });
+  info.append(
+    el("b", { textContent: t.pt }),
+    el("small", { textContent: t.g + (t.v.length ? " · " + t.v.length + " variações" : "") })
+  );
+  cab.append(info, res);
+  cab.setAttribute("aria-expanded", "false");
+  cab.onclick = () => abrirOuFechar(t);
+  a.append(cab, corpo);
+  cards[t.id] = { a, cab, res, corpo };
+  atualizarCard(t);
+}
+
+function mediaDe(lista) {
+  if (!lista.length) return "–";
+  return formatar((lista.reduce((soma, n) => soma + n, 0) / lista.length).toFixed(1));
+}
+
+function placar() {
+  if (!heroi) return;
+  const lista = trajes[heroi];
+  $("qtd").textContent = lista.filter(avaliadoPorTodos).length + "/" + lista.length;
+  const todasAsNotas = lista
+    .flatMap(t => estado.pessoas.map(p => notaPrincipal(t, p.id)))
+    .filter(n => n != null);
+  $("media").textContent = mediaDe(todasAsNotas);
+  $("npessoas").textContent = estado.pessoas.length;
+  const porPessoa = estado.pessoas.map(p => {
+    const notas = lista.map(t => notaPrincipal(t, p.id)).filter(n => n != null);
+    return p.nome + ": " + mediaDe(notas);
+  });
+  $("porPessoa").textContent = "Média de cada um: " + porPessoa.join("  ·  ");
+}
+
+function valorParaOrdenar(t, criterio) {
+  if (criterio === "geral") return mediaDoTraje(t) ?? -1;
+  return notaPrincipal(t, criterio.slice(2)) ?? -1;
+}
+
+function mostrar() {
+  document.body.dataset.h = heroi;
+  for (const b of document.querySelectorAll(".tab")) {
+    b.setAttribute("aria-pressed", b.dataset.h === heroi);
+  }
+  const busca = $("busca").value.toLowerCase();
+  const filtro = $("filtro").value;
+  const ordem = $("ordem").value;
+  const lista = (trajes[heroi] || []).filter(t => {
+    if (!(t.pt + " " + t.n).toLowerCase().includes(busca)) return false;
+    if (!filtro) return true;
+    if (filtro === "sem") return !avaliadoPorTodos(t);
+    if (filtro === "com") return temAlgumaNota(t);
+    if (filtro === "fav") return estado.notas[t.id]?.fav;
+    return t.g === filtro;
+  });
+  if (ordem === "nome") lista.sort((a, b) => a.pt.localeCompare(b.pt));
+  else if (ordem) lista.sort((a, b) => valorParaOrdenar(b, ordem) - valorParaOrdenar(a, ordem));
+  $("lista").replaceChildren(...(lista.length ? lista.map(t => cards[t.id].a) : [el("p", { textContent: "Nenhum traje com esse filtro." })]));
+  placar();
+}
+
+function montarOrdens() {
+  const atual = $("ordem").value;
+  const ordem = $("ordem");
+  ordem.replaceChildren();
+  ordem.add(new Option("Ordem do menu", ""));
+  ordem.add(new Option("Maior média geral", "geral"));
+  estado.pessoas.forEach(p => ordem.add(new Option("Maiores notas de " + p.nome, "p-" + p.id)));
+  ordem.add(new Option("Nome A–Z", "nome"));
+  ordem.value = [...ordem.options].some(o => o.value === atual) ? atual : "";
+}
+
+function depoisDeMudarPessoas() {
+  if (aberto) {
+    const t = aberto;
+    aberto = null;
+    fecharCard(t);
+    abrirOuFechar(t);
+  }
+  todos.forEach(atualizarCard);
+  montarOrdens();
+  mostrar();
+  salvar();
+}
+
+function removerPessoa(id) {
+  estado.pessoas = estado.pessoas.filter(p => p.id !== id);
+  for (const traje in estado.notas) {
+    const d = estado.notas[traje];
+    if (d.n) delete d.n[id];
+    for (const i in d.v || {}) delete d.v[i][id];
+  }
+  montarPessoas();
+  depoisDeMudarPessoas();
+}
+
+function montarPessoas() {
+  const caixa = $("pessoas");
+  caixa.replaceChildren();
+  estado.pessoas.forEach((p, i) => {
+    const linha = el("div", { className: "pessoa" });
+    const campo = el("input", { type: "text", value: p.nome, maxLength: 20, id: "pessoa-" + p.id });
+    campo.setAttribute("aria-label", "Nome da pessoa " + (i + 1));
+    campo.onchange = () => {
+      p.nome = campo.value.trim() || "Pessoa " + (i + 1);
+      campo.value = p.nome;
+      depoisDeMudarPessoas();
+    };
+    const remover = el("button", { type: "button", textContent: "Remover" });
+    remover.disabled = estado.pessoas.length <= 1;
+    remover.onclick = () => {
+      if (remover.dataset.confirma) {
+        removerPessoa(p.id);
+      } else {
+        remover.dataset.confirma = "1";
+        remover.textContent = "Apagar as notas dessa pessoa?";
+      }
+    };
+    remover.onblur = () => {
+      delete remover.dataset.confirma;
+      remover.textContent = "Remover";
+    };
+    linha.append(campo, remover);
+    caixa.append(linha);
+  });
+  $("adicionar").disabled = estado.pessoas.length >= maxPessoas;
+}
+
+function converterBackupAntigo(dados) {
+  while (estado.pessoas.length < 2) {
+    estado.pessoas.push({ id: "p" + Date.now() + "-" + estado.pessoas.length, nome: "Pessoa " + (estado.pessoas.length + 1) });
+  }
+  const [primeira, segunda] = estado.pessoas.map(p => p.id);
+  const juntar = x => {
+    const r = {};
+    if (x && x.nota != null) r[primeira] = x.nota;
+    if (x && x.nota2 != null) r[segunda] = x.nota2;
+    return r;
+  };
+  for (const id in dados) {
+    const d = dados[id];
+    const novo = { n: juntar(d), v: {}, fav: !!d.fav };
+    for (const i in d.v || {}) novo.v[i] = juntar(d.v[i]);
+    estado.notas[id] = novo;
+  }
+}
+
+$("adicionar").onclick = () => {
+  const numero = estado.pessoas.length + 1;
+  estado.pessoas.push({ id: "p" + Date.now(), nome: "Pessoa " + numero });
+  montarPessoas();
+  depoisDeMudarPessoas();
+};
+
+$("exportar").onclick = () => {
+  const arquivo = new Blob([JSON.stringify(estado)], { type: "application/json" });
+  const link = el("a", { href: URL.createObjectURL(arquivo), download: "notas-trajes-backup.json" });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+
+$("importar").onchange = async e => {
+  try {
+    const dados = JSON.parse(await e.target.files[0].text());
+    if (Array.isArray(dados.pessoas) && dados.notas && typeof dados.notas === "object") {
+      const pessoas = dados.pessoas.slice(0, maxPessoas).map((p, i) => ({
+        id: String(p.id),
+        nome: String(p.nome || "Pessoa " + (i + 1)).slice(0, 20)
+      }));
+      if (!pessoas.length) throw new Error("sem pessoas");
+      estado = { pessoas, notas: dados.notas };
+    } else {
+      converterBackupAntigo(dados);
+    }
+    montarPessoas();
+    depoisDeMudarPessoas();
+    $("status").textContent = "Backup restaurado.";
+  } catch (erro) {
+    $("status").textContent = "Não consegui ler esse arquivo de backup.";
+  }
+  e.target.value = "";
+};
+
+for (const b of document.querySelectorAll(".tab")) {
+  b.onclick = () => {
+    heroi = b.dataset.h;
+    mostrar();
+  };
+}
+$("busca").oninput = mostrar;
+$("filtro").onchange = mostrar;
+$("ordem").onchange = mostrar;
+
+const todos = [...trajes.peter, ...trajes.miles];
+todos.forEach(criarCard);
+montarPessoas();
+montarOrdens();
+mostrar();
+$("status").textContent = "As notas ficam salvas neste navegador.";
+</script>
+</body>
+</html>
