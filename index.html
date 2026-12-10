@@ -64,56 +64,65 @@ body{margin:0}
 .pessoa input{flex:1;min-width:140px}
 #porPessoa{grid-column:1/-1;color:var(--mute);font-size:13px}
 .aviso{color:var(--mute);font-size:12px;margin-top:8px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px}
+header>div{min-width:0;flex:1 1 260px}
+.idioma{flex:0 0 auto}
 
 </style>
 </head>
 <body data-h="">
 <main>
 <header>
-<h1>Guarda-Roupa Aranha</h1>
-<p>Dê notas para os trajes de Marvel's Spider-Man 2 e compare com quem joga com você</p>
+<div>
+<h1 data-i18n="titulo"></h1>
+<p data-i18n="subtitulo"></p>
+</div>
+<select id="idioma" class="idioma" data-i18n-aria="idiomaAria">
+<option value="pt">Português (BR)</option>
+<option value="en">English</option>
+</select>
 </header>
 <details class="config" id="config">
-<summary>Pessoas e backup</summary>
+<summary data-i18n="config"></summary>
 <div id="pessoas"></div>
 <div class="row">
-<button type="button" id="adicionar">Adicionar pessoa</button>
+<button type="button" id="adicionar" data-i18n="adicionar"></button>
 </div>
 <div class="row">
-<button type="button" id="exportar">Baixar backup</button>
-<label>Restaurar backup <input type="file" id="importar" accept=".json"></label>
+<button type="button" id="exportar" data-i18n="exportar"></button>
+<label><span data-i18n="restaurar"></span> <input type="file" id="importar" accept=".json"></label>
 </div>
-<p class="aviso">As notas ficam salvas só neste navegador. Baixe um backup de vez em quando para não perder nada.</p>
+<p class="aviso" data-i18n="avisoSalvo"></p>
 </details>
 <div class="row">
 <button class="tab" id="tp" data-h="peter"><img alt="" src="imagens/peter.jpg"><span>Peter Parker</span></button>
 <button class="tab" id="tm" data-h="miles"><img alt="" src="imagens/miles.jpg"><span>Miles Morales</span></button>
 </div>
 <div class="placar">
-<div><b id="qtd"></b><span>avaliados por todos</span></div>
-<div><b id="media"></b><span>média geral</span></div>
-<div><b id="npessoas"></b><span>pessoas</span></div>
+<div><b id="qtd"></b><span data-i18n="avaliadosTodos"></span></div>
+<div><b id="media"></b><span data-i18n="mediaGeral"></span></div>
+<div><b id="npessoas"></b><span data-i18n="pessoasTotal"></span></div>
 <div id="porPessoa"></div>
 </div>
 <div class="row filtros">
-<input id="busca" type="search" placeholder="Buscar traje" aria-label="Buscar traje">
-<select id="filtro" aria-label="Filtrar">
-<option value="">Todos</option>
-<option value="sem">Falta nota</option>
-<option value="com">Com alguma nota</option>
-<option value="fav">Favoritos</option>
-<option value="Jogo base">Jogo base</option>
-<option value="Deluxe">Deluxe</option>
-<option value="Update jun/2024">Update jun/2024</option>
-<option value="Atualização mar/2024">Atualização mar/2024</option>
-<option value="Pacote Fly N' Fresh">Pacote Fly N' Fresh</option>
-<option value="Atualização jul/2026">Atualização jul/2026</option>
+<input id="busca" type="search" data-i18n-placeholder="buscar" data-i18n-aria="buscar">
+<select id="filtro" data-i18n-aria="filtrar">
+<option value="" data-i18n="fTodos"></option>
+<option value="sem" data-i18n="fSem"></option>
+<option value="com" data-i18n="fCom"></option>
+<option value="fav" data-i18n="fFav"></option>
+<option value="Jogo base" data-i18n="gBase"></option>
+<option value="Deluxe" data-i18n="gDeluxe"></option>
+<option value="Update jun/2024" data-i18n="gJun24"></option>
+<option value="Atualização mar/2024" data-i18n="gMar24"></option>
+<option value="Pacote Fly N' Fresh" data-i18n="gFly"></option>
+<option value="Atualização jul/2026" data-i18n="gJul26"></option>
 </select>
-<select id="ordem" aria-label="Ordenar"></select>
+<select id="ordem" data-i18n-aria="ordenar"></select>
 </div>
 <p id="status" role="status"></p>
 <div id="lista"></div>
-<p class="aviso">Projeto de fã, não oficial e sem fins lucrativos. Marvel's Spider-Man 2, os personagens e os trajes pertencem à Marvel, à Sony e à Insomniac Games. Os nomes e as cores das variações foram reunidos de guias e do jogo e podem ter erros.</p>
+<p class="aviso" data-i18n="rodape"></p>
 </main>
 <script>
 const base={
@@ -142,17 +151,162 @@ for(const h in trajes){
 
 const $ = id => document.getElementById(id);
 function el(tag, props) { return Object.assign(document.createElement(tag), props); }
-const formatar = n => String(n).replace(".", ",");
+
+const textos = {
+  pt: {
+    titulo: "Guarda-Roupa Aranha",
+    subtitulo: "Dê notas para os trajes de Marvel's Spider-Man 2 e compare com quem joga com você",
+    idiomaAria: "Idioma",
+    config: "Pessoas e backup",
+    adicionar: "Adicionar pessoa",
+    exportar: "Baixar backup",
+    restaurar: "Restaurar backup",
+    avisoSalvo: "As notas ficam salvas só neste navegador. Baixe um backup de vez em quando para não perder nada.",
+    avaliadosTodos: "avaliados por todos",
+    mediaGeral: "média geral",
+    pessoasTotal: "pessoas",
+    mediaCada: "Média de cada um: ",
+    buscar: "Buscar traje",
+    filtrar: "Filtrar",
+    ordenar: "Ordenar",
+    fTodos: "Todos",
+    fSem: "Falta nota",
+    fCom: "Com alguma nota",
+    fFav: "Favoritos",
+    gBase: "Jogo base",
+    gDeluxe: "Deluxe",
+    gJun24: "Update jun/2024",
+    gMar24: "Atualização mar/2024",
+    gFly: "Pacote Fly N' Fresh",
+    gJul26: "Atualização jul/2026",
+    ordemMenu: "Ordem do menu",
+    ordemGeral: "Maior média geral",
+    ordemNome: "Nome A–Z",
+    maioresNotas: nome => "Maiores notas de " + nome,
+    salvo: "Salvo neste navegador.",
+    naoSalvou: "Este navegador não deixou salvar. Baixe um backup.",
+    inicio: "As notas ficam salvas neste navegador.",
+    backupOk: "Backup restaurado.",
+    backupErro: "Não consegui ler esse arquivo de backup.",
+    nenhum: "Nenhum traje com esse filtro.",
+    corPrincipal: "Cor principal (conta na média)",
+    tituloVariacoes: "Variações de cor (não contam na média)",
+    variacoes: n => n + (n === 1 ? " variação" : " variações"),
+    favorito: "★ Favorito",
+    favoritar: "☆ Favoritar",
+    semNota: "Sem nota",
+    notaDe: (quem, traje) => "Nota de " + quem + " para " + traje,
+    nomeDaPessoa: n => "Nome da pessoa " + n,
+    pessoa: n => "Pessoa " + n,
+    remover: "Remover",
+    confirmarRemover: "Apagar as notas dessa pessoa?",
+    rodape: "Projeto de fã, não oficial e sem fins lucrativos. Marvel's Spider-Man 2, os personagens e os trajes pertencem à Marvel, à Sony e à Insomniac Games. Os nomes e as cores das variações foram reunidos de guias e do jogo e podem ter erros."
+  },
+  en: {
+    titulo: "Spider Wardrobe",
+    subtitulo: "Rate the suits of Marvel's Spider-Man 2 and compare with the people you play with",
+    idiomaAria: "Language",
+    config: "People and backup",
+    adicionar: "Add person",
+    exportar: "Download backup",
+    restaurar: "Restore backup",
+    avisoSalvo: "Your ratings are saved only in this browser. Download a backup now and then so you don't lose anything.",
+    avaliadosTodos: "rated by everyone",
+    mediaGeral: "overall average",
+    pessoasTotal: "people",
+    mediaCada: "Each person's average: ",
+    buscar: "Search suits",
+    filtrar: "Filter",
+    ordenar: "Sort",
+    fTodos: "All",
+    fSem: "Missing ratings",
+    fCom: "Has a rating",
+    fFav: "Favorites",
+    gBase: "Base game",
+    gDeluxe: "Deluxe",
+    gJun24: "June 2024 update",
+    gMar24: "March 2024 update",
+    gFly: "Fly N' Fresh pack",
+    gJul26: "July 2026 update",
+    ordemMenu: "Menu order",
+    ordemGeral: "Highest overall average",
+    ordemNome: "Name A–Z",
+    maioresNotas: nome => nome + "'s highest ratings",
+    salvo: "Saved in this browser.",
+    naoSalvou: "This browser wouldn't let me save. Download a backup.",
+    inicio: "Your ratings are saved in this browser.",
+    backupOk: "Backup restored.",
+    backupErro: "I couldn't read that backup file.",
+    nenhum: "No suits match this filter.",
+    corPrincipal: "Main color (counts toward the average)",
+    tituloVariacoes: "Color variations (don't count toward the average)",
+    variacoes: n => n + (n === 1 ? " variation" : " variations"),
+    favorito: "★ Favorite",
+    favoritar: "☆ Add to favorites",
+    semNota: "No rating",
+    notaDe: (quem, traje) => quem + "'s rating for " + traje,
+    nomeDaPessoa: n => "Name of person " + n,
+    pessoa: n => "Person " + n,
+    remover: "Remove",
+    confirmarRemover: "Delete this person's ratings?",
+    rodape: "Fan project, unofficial and non-profit. Marvel's Spider-Man 2, its characters and suits belong to Marvel, Sony and Insomniac Games. Suit names and color variations were gathered from guides and the game and may contain mistakes."
+  }
+};
+
+const grupos = {
+  "Jogo base": "gBase",
+  "Deluxe": "gDeluxe",
+  "Update jun/2024": "gJun24",
+  "Atualização mar/2024": "gMar24",
+  "Pacote Fly N' Fresh": "gFly",
+  "Atualização jul/2026": "gJul26"
+};
+
+const coresEmIngles = {
+  vermelho: "red", azul: "blue", "azul-claro": "light blue", preto: "black", branco: "white",
+  amarelo: "yellow", laranja: "orange", roxo: "purple", verde: "green", cinza: "gray",
+  dourado: "gold", rosa: "pink", prata: "silver", caramelo: "caramel"
+};
+
+const chaveIdioma = "guardaRoupaIdioma";
+
+function escolherIdioma() {
+  try {
+    const salvo = localStorage.getItem(chaveIdioma);
+    if (salvo === "pt" || salvo === "en") return salvo;
+  } catch (e) {}
+  return (navigator.language || "").toLowerCase().startsWith("pt") ? "pt" : "en";
+}
+
+let idioma = escolherIdioma();
+const tx = chave => textos[idioma][chave];
+
+function nomeDoTraje(t) {
+  return idioma === "pt" ? t.pt : t.n;
+}
+
+function nomeDoGrupo(g) {
+  return tx(grupos[g]);
+}
+
+function corTraduzida(texto) {
+  if (idioma === "pt") return texto;
+  return texto
+    .replace(/Nível Supremo (\d+)/, "Ultimate Level $1")
+    .replace(/[a-zç-]+/g, palavra => coresEmIngles[palavra] || palavra);
+}
+
+const formatar = n => (idioma === "pt" ? String(n).replace(".", ",") : String(n));
 
 const chave = "guardaRoupaAranha";
 const maxPessoas = 8;
 let heroi = "";
 let aberto = null;
 let estado = carregar();
-const cards = {};
+let cards = {};
 
 function pessoasIniciais() {
-  return [{ id: "p1", nome: "Pessoa 1" }, { id: "p2", nome: "Pessoa 2" }];
+  return [{ id: "p1", nome: tx("pessoa")(1) }, { id: "p2", nome: tx("pessoa")(2) }];
 }
 
 function carregar() {
@@ -168,9 +322,9 @@ function carregar() {
 function salvar() {
   try {
     localStorage.setItem(chave, JSON.stringify(estado));
-    $("status").textContent = "Salvo neste navegador.";
+    $("status").textContent = tx("salvo");
   } catch (e) {
-    $("status").textContent = "Este navegador não deixou salvar. Baixe um backup.";
+    $("status").textContent = tx("naoSalvou");
   }
 }
 
@@ -218,8 +372,8 @@ function mudarNota(t, pessoaId, indiceVariacao, valor) {
 function campoNota(t, pessoa, indiceVariacao) {
   const rotulo = el("label", { textContent: pessoa.nome });
   const sel = el("select", { className: "nota" });
-  sel.setAttribute("aria-label", "Nota de " + pessoa.nome + " para " + t.pt);
-  sel.add(new Option("Sem nota", ""));
+  sel.setAttribute("aria-label", tx("notaDe")(pessoa.nome, nomeDoTraje(t)));
+  sel.add(new Option(tx("semNota"), ""));
   for (let v = 20; v >= 0; v--) sel.add(new Option(formatar(v / 2), v / 2));
   const atual = indiceVariacao == null
     ? notaPrincipal(t, pessoa.id)
@@ -239,18 +393,18 @@ function gradeDeNotas(t, indiceVariacao) {
 function montarCorpo(t) {
   const corpo = cards[t.id].corpo;
   corpo.replaceChildren();
-  corpo.append(el("h3", { textContent: "Cor principal (conta na média)" }));
+  corpo.append(el("h3", { textContent: tx("corPrincipal") }));
   corpo.append(gradeDeNotas(t, null));
   if (t.v.length) {
-    corpo.append(el("h3", { className: "var", textContent: "Variações de cor (não contam na média)" }));
+    corpo.append(el("h3", { className: "var", textContent: tx("tituloVariacoes") }));
     t.v.forEach((cor, i) => {
       const bloco = el("div");
-      bloco.append(el("h4", { textContent: (i + 1) + ". " + cor }), gradeDeNotas(t, i));
+      bloco.append(el("h4", { textContent: (i + 1) + ". " + corTraduzida(cor) }), gradeDeNotas(t, i));
       corpo.append(bloco);
     });
   }
   const fav = el("button", { className: "fav", type: "button" });
-  const textoFav = () => (estado.notas[t.id]?.fav ? "★ Favorito" : "☆ Favoritar");
+  const textoFav = () => (estado.notas[t.id]?.fav ? tx("favorito") : tx("favoritar"));
   fav.textContent = textoFav();
   fav.onclick = () => {
     const d = dadosDoTraje(t);
@@ -299,8 +453,8 @@ function criarCard(t) {
   const res = el("span", { className: "res" });
   const corpo = el("div", { className: "corpo", hidden: true });
   info.append(
-    el("b", { textContent: t.pt }),
-    el("small", { textContent: t.g + (t.v.length ? " · " + t.v.length + " variações" : "") })
+    el("b", { textContent: nomeDoTraje(t) }),
+    el("small", { textContent: nomeDoGrupo(t.g) + (t.v.length ? " · " + tx("variacoes")(t.v.length) : "") })
   );
   cab.append(info, res);
   cab.setAttribute("aria-expanded", "false");
@@ -328,7 +482,7 @@ function placar() {
     const notas = lista.map(t => notaPrincipal(t, p.id)).filter(n => n != null);
     return p.nome + ": " + mediaDe(notas);
   });
-  $("porPessoa").textContent = "Média de cada um: " + porPessoa.join("  ·  ");
+  $("porPessoa").textContent = tx("mediaCada") + porPessoa.join("  ·  ");
 }
 
 function valorParaOrdenar(t, criterio) {
@@ -352,9 +506,9 @@ function mostrar() {
     if (filtro === "fav") return estado.notas[t.id]?.fav;
     return t.g === filtro;
   });
-  if (ordem === "nome") lista.sort((a, b) => a.pt.localeCompare(b.pt));
+  if (ordem === "nome") lista.sort((a, b) => nomeDoTraje(a).localeCompare(nomeDoTraje(b), idioma));
   else if (ordem) lista.sort((a, b) => valorParaOrdenar(b, ordem) - valorParaOrdenar(a, ordem));
-  $("lista").replaceChildren(...(lista.length ? lista.map(t => cards[t.id].a) : [el("p", { textContent: "Nenhum traje com esse filtro." })]));
+  $("lista").replaceChildren(...(lista.length ? lista.map(t => cards[t.id].a) : [el("p", { textContent: tx("nenhum") })]));
   placar();
 }
 
@@ -362,10 +516,10 @@ function montarOrdens() {
   const atual = $("ordem").value;
   const ordem = $("ordem");
   ordem.replaceChildren();
-  ordem.add(new Option("Ordem do menu", ""));
-  ordem.add(new Option("Maior média geral", "geral"));
-  estado.pessoas.forEach(p => ordem.add(new Option("Maiores notas de " + p.nome, "p-" + p.id)));
-  ordem.add(new Option("Nome A–Z", "nome"));
+  ordem.add(new Option(tx("ordemMenu"), ""));
+  ordem.add(new Option(tx("ordemGeral"), "geral"));
+  estado.pessoas.forEach(p => ordem.add(new Option(tx("maioresNotas")(p.nome), "p-" + p.id)));
+  ordem.add(new Option(tx("ordemNome"), "nome"));
   ordem.value = [...ordem.options].some(o => o.value === atual) ? atual : "";
 }
 
@@ -399,25 +553,25 @@ function montarPessoas() {
   estado.pessoas.forEach((p, i) => {
     const linha = el("div", { className: "pessoa" });
     const campo = el("input", { type: "text", value: p.nome, maxLength: 20, id: "pessoa-" + p.id });
-    campo.setAttribute("aria-label", "Nome da pessoa " + (i + 1));
+    campo.setAttribute("aria-label", tx("nomeDaPessoa")(i + 1));
     campo.onchange = () => {
-      p.nome = campo.value.trim() || "Pessoa " + (i + 1);
+      p.nome = campo.value.trim() || tx("pessoa")(i + 1);
       campo.value = p.nome;
       depoisDeMudarPessoas();
     };
-    const remover = el("button", { type: "button", textContent: "Remover" });
+    const remover = el("button", { type: "button", textContent: tx("remover") });
     remover.disabled = estado.pessoas.length <= 1;
     remover.onclick = () => {
       if (remover.dataset.confirma) {
         removerPessoa(p.id);
       } else {
         remover.dataset.confirma = "1";
-        remover.textContent = "Apagar as notas dessa pessoa?";
+        remover.textContent = tx("confirmarRemover");
       }
     };
     remover.onblur = () => {
       delete remover.dataset.confirma;
-      remover.textContent = "Remover";
+      remover.textContent = tx("remover");
     };
     linha.append(campo, remover);
     caixa.append(linha);
@@ -427,7 +581,7 @@ function montarPessoas() {
 
 function converterBackupAntigo(dados) {
   while (estado.pessoas.length < 2) {
-    estado.pessoas.push({ id: "p" + Date.now() + "-" + estado.pessoas.length, nome: "Pessoa " + (estado.pessoas.length + 1) });
+    estado.pessoas.push({ id: "p" + Date.now() + "-" + estado.pessoas.length, nome: tx("pessoa")(estado.pessoas.length + 1) });
   }
   const [primeira, segunda] = estado.pessoas.map(p => p.id);
   const juntar = x => {
@@ -444,9 +598,35 @@ function converterBackupAntigo(dados) {
   }
 }
 
+function traduzirPagina() {
+  document.documentElement.lang = idioma === "pt" ? "pt-BR" : "en";
+  document.title = tx("titulo");
+  for (const e of document.querySelectorAll("[data-i18n]")) e.textContent = tx(e.dataset.i18n);
+  for (const e of document.querySelectorAll("[data-i18n-placeholder]")) e.placeholder = tx(e.dataset.i18nPlaceholder);
+  for (const e of document.querySelectorAll("[data-i18n-aria]")) e.setAttribute("aria-label", tx(e.dataset.i18nAria));
+}
+
+function nomePadraoDoIdioma(nome, i) {
+  return /^(Pessoa|Person) \d+$/.test(nome) ? tx("pessoa")(i + 1) : nome;
+}
+
+function trocarIdioma(novo) {
+  idioma = novo;
+  try { localStorage.setItem(chaveIdioma, idioma); } catch (e) {}
+  estado.pessoas.forEach((p, i) => { p.nome = nomePadraoDoIdioma(p.nome, i); });
+  aberto = null;
+  cards = {};
+  traduzirPagina();
+  todos.forEach(criarCard);
+  montarPessoas();
+  montarOrdens();
+  mostrar();
+  salvar();
+}
+
 $("adicionar").onclick = () => {
   const numero = estado.pessoas.length + 1;
-  estado.pessoas.push({ id: "p" + Date.now(), nome: "Pessoa " + numero });
+  estado.pessoas.push({ id: "p" + Date.now(), nome: tx("pessoa")(numero) });
   montarPessoas();
   depoisDeMudarPessoas();
 };
@@ -464,7 +644,7 @@ $("importar").onchange = async e => {
     if (Array.isArray(dados.pessoas) && dados.notas && typeof dados.notas === "object") {
       const pessoas = dados.pessoas.slice(0, maxPessoas).map((p, i) => ({
         id: String(p.id),
-        nome: String(p.nome || "Pessoa " + (i + 1)).slice(0, 20)
+        nome: String(p.nome || tx("pessoa")(i + 1)).slice(0, 20)
       }));
       if (!pessoas.length) throw new Error("sem pessoas");
       estado = { pessoas, notas: dados.notas };
@@ -473,9 +653,9 @@ $("importar").onchange = async e => {
     }
     montarPessoas();
     depoisDeMudarPessoas();
-    $("status").textContent = "Backup restaurado.";
+    $("status").textContent = tx("backupOk");
   } catch (erro) {
-    $("status").textContent = "Não consegui ler esse arquivo de backup.";
+    $("status").textContent = tx("backupErro");
   }
   e.target.value = "";
 };
@@ -489,13 +669,16 @@ for (const b of document.querySelectorAll(".tab")) {
 $("busca").oninput = mostrar;
 $("filtro").onchange = mostrar;
 $("ordem").onchange = mostrar;
+$("idioma").onchange = () => trocarIdioma($("idioma").value);
 
 const todos = [...trajes.peter, ...trajes.miles];
+$("idioma").value = idioma;
+traduzirPagina();
 todos.forEach(criarCard);
 montarPessoas();
 montarOrdens();
 mostrar();
-$("status").textContent = "As notas ficam salvas neste navegador.";
+$("status").textContent = tx("inicio");
 </script>
 </body>
 </html>
