@@ -1,5 +1,7 @@
 # Guarda-Roupa Aranha
 
+![Spider-Man 2 - All Clothes](imagens/social-preview-spider-man-2.png)
+
 [English](README.md) | **Português (BR)**
 
 Bloco de notas para dar nota aos trajes de **Marvel's Spider-Man 2**, separado entre **Peter Parker** e **Miles Morales**. Dá para jogar em dupla (ou em grupo) e comparar as notas de cada um.
